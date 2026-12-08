@@ -53,6 +53,6 @@ Upstream README is preserved verbatim as [`README-UPSTREAM.md`](./README-UPSTREA
 ```kotlin
 // build.gradle.kts
 commonMain.dependencies {
-    implementation("io.github.kotlinmania:unicode-ident-kotlin:0.1.0")
+    implementation("io.github.kotlinmania:unicode-ident-kotlin:0.1.2")
 }
 ```

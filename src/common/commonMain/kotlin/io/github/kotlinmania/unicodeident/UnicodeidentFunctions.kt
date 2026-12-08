@@ -19,7 +19,7 @@ public fun isXidStart(ch: RustChar): Boolean {
         return ASCII_START and (U128(0x0uL, 0x1uL) shl (U128.fromUInt(ch.value)).toInt()) != U128(0x0uL, 0x0uL)
     }
     val chunk = (TRIE_START.value.getOrNull(ch.value.toInt() / 8 / CHUNK) ?: ZERO)
-    val offset = chunk.toInt() * CHUNK.toInt() / 2 + ch.value.toInt() / 8 % CHUNK.toInt()
+    val offset = chunk.toInt() * CHUNK / 2 + ch.value.toInt() / 8 % CHUNK
     return (LEAF.value[offset]).wrappingShr(ch.value % 8u) and 1u.toUByte() != 0u.toUByte()
 }
 
@@ -31,6 +31,6 @@ public fun isXidContinue(ch: RustChar): Boolean {
         return ASCII_CONTINUE and (U128(0x0uL, 0x1uL) shl (U128.fromUInt(ch.value)).toInt()) != U128(0x0uL, 0x0uL)
     }
     val chunk = (TRIE_CONTINUE.value.getOrNull(ch.value.toInt() / 8 / CHUNK) ?: ZERO)
-    val offset = chunk.toInt() * CHUNK.toInt() / 2 + ch.value.toInt() / 8 % CHUNK.toInt()
+    val offset = chunk.toInt() * CHUNK / 2 + ch.value.toInt() / 8 % CHUNK
     return (LEAF.value[offset]).wrappingShr(ch.value % 8u) and 1u.toUByte() != 0u.toUByte()
 }

@@ -29,6 +29,3 @@ rust-lang-kotlin = { module = "io.github.kotlinmania:rust-lang-kotlin", version.
 unicode-ident-commonMain = [
   "rust-lang-kotlin",
 ]
-rust-lang-commonMain = [
-  "rust-lang-kotlin",
-]

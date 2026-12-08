@@ -2,7 +2,6 @@ package io.github.kotlinmania.unicodeident
 
 import io.github.kotlinmania.rustlang.core.U128
 import io.github.kotlinmania.rustlang.core.char.RustChar
-import io.github.kotlinmania.rustlang.core.char.methods.isAscii
 import io.github.kotlinmania.rustlang.core.num.wrappingShr
 import io.github.kotlinmania.unicodeident.tables.ASCII_CONTINUE
 import io.github.kotlinmania.unicodeident.tables.ASCII_START

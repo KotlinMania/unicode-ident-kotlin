@@ -1,27 +1,34 @@
+import RustLang
 import Testing
 import UnicodeIdent
 
+private typealias RustChar = ExportedKotlinPackages.io.github.kotlinmania.rustlang.core.char.RustChar
+
 @Suite struct UnicodeIdentExportTests {
     @Test func asciiLettersStartAndContinueIdentifiers() {
-        for ch in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".utf16 {
+        for scalar in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz".unicodeScalars {
+            let ch = RustChar(value: scalar.value)
             #expect(isXidStart(ch: ch))
             #expect(isXidContinue(ch: ch))
         }
     }
 
     @Test func digitsAndUnderscoreOnlyContinueIdentifiers() {
-        for ch in "0123456789_".utf16 {
+        for scalar in "0123456789_".unicodeScalars {
+            let ch = RustChar(value: scalar.value)
             #expect(!isXidStart(ch: ch))
             #expect(isXidContinue(ch: ch))
         }
-        for ch in " !@#$%^&*()-+=".utf16 {
+        for scalar in " !@#$%^&*()-+=".unicodeScalars {
+            let ch = RustChar(value: scalar.value)
             #expect(!isXidStart(ch: ch))
             #expect(!isXidContinue(ch: ch))
         }
     }
 
     @Test func nonAsciiLettersStartIdentifiers() {
-        for ch in "α中é".utf16 {
+        for scalar in "α中é".unicodeScalars {
+            let ch = RustChar(value: scalar.value)
             #expect(isXidStart(ch: ch))
             #expect(isXidContinue(ch: ch))
         }
@@ -29,17 +36,22 @@ import UnicodeIdent
 
     @Test func supplementaryScalarsAndInvalidCodePoints() {
         // Supplementary plane XID_Start + XID_Continue scalars (Deseret U+10400, CJK Ext B U+20000)
-        for cp: Int32 in [0x10400, 0x20000] {
-            #expect(isXidStartCodePoint(cp: cp))
-            #expect(isXidContinueCodePoint(cp: cp))
+        for cp: UInt32 in [0x10400, 0x20000] {
+            let ch = RustChar(value: cp)
+            #expect(isXidStart(ch: ch))
+            #expect(isXidContinue(ch: ch))
         }
         // Variation Selector-17 (U+E0100) is XID_Continue only
-        #expect(!isXidStartCodePoint(cp: 0xE0100))
-        #expect(isXidContinueCodePoint(cp: 0xE0100))
-        // Emoji (U+1F600) and invalid Unicode scalars (negative, surrogates, > U+10FFFF) are rejected
-        for cp: Int32 in [0x1F600, -1, 0xD800, 0xDFFF, 0x110000] {
-            #expect(!isXidStartCodePoint(cp: cp))
-            #expect(!isXidContinueCodePoint(cp: cp))
+        let vs17 = RustChar(value: 0xE0100)
+        #expect(!isXidStart(ch: vs17))
+        #expect(isXidContinue(ch: vs17))
+        // Emoji (U+1F600) is neither XID_Start nor XID_Continue
+        let emoji = RustChar(value: 0x1F600)
+        #expect(!isXidStart(ch: emoji))
+        #expect(!isXidContinue(ch: emoji))
+        // Invalid Unicode scalars (surrogates, > U+10FFFF) are rejected by RustChar.fromU32
+        for cp: UInt32 in [0xD800, 0xDFFF, 0x110000] {
+            #expect(RustChar.Companion.shared.fromU32(i: cp) == nil)
         }
     }
 }
